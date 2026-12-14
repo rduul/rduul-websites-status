@@ -1,0 +1,97 @@
+name: Check Tunnel Routes
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check endpoints and write status.json
+        run: |
+          python3 - <<'EOF'
+          import json
+          import time
+          import urllib.request
+          import urllib.error
+          from datetime import datetime, timezone
+
+          targets = [
+              {"name": "Cases", "route": "127.0.0.1:3000", "url": "https://cases.rduul.de"},
+              {"name": "Admin Cases", "route": "127.0.0.1:3001", "url": "https://admin-cases.rduul.de"},
+              {"name": "Surprise", "route": "127.0.0.1:2999", "url": "https://surprise.rduul.de"},
+              {"name": "Admin", "route": "localhost:3003", "url": "https://admin.rduul.de"},
+              {"name": "Main Site", "route": "localhost:3002", "url": "https://rduul.de"},
+          ]
+
+          results = []
+          all_up = True
+
+          for t in targets:
+              start = time.perf_counter()
+              status_code = None
+              up = False
+              error_msg = None
+
+              req = urllib.request.Request(
+                  t["url"],
+                  headers={"User-Agent": "rduul-websites-status/1.0"}
+              )
+
+              try:
+                  with urllib.request.urlopen(req, timeout=10) as resp:
+                      status_code = resp.status
+                      up = 200 <= status_code < 400
+              except urllib.error.HTTPError as e:
+                  status_code = e.code
+                  up = 200 <= status_code < 400
+                  error_msg = f"HTTP {e.code}"
+              except Exception as e:
+                  up = False
+                  error_msg = str(e)
+
+              latency_ms = round((time.perf_counter() - start) * 1000)
+              if not up:
+                  all_up = False
+
+              results.append({
+                  "name": t["name"],
+                  "route": t["route"],
+                  "url": t["url"],
+                  "up": up,
+                  "status_code": status_code,
+                  "latency_ms": latency_ms,
+                  "error": error_msg,
+              })
+
+          payload = {
+              "project": "rduul websites status",
+              "tunnel": "linux",
+              "checked_at": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"),
+              "all_up": all_up,
+              "up_count": sum(1 for r in results if r["up"]),
+              "total_count": len(results),
+              "services": results,
+          }
+
+          with open("status.json", "w", encoding="utf-8") as f:
+              json.dump(payload, f, indent=2)
+          EOF
+
+      - name: Commit and push status.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add status.json
+          if ! git diff --staged --quiet; then
+            git commit -m "Update rduul websites status [skip ci]"
+            git push
+          fi
