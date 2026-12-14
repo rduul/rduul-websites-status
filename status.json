@@ -1,8 +1,8 @@
 {
   "project": "rduul websites status",
-  "checked_at": "2026-12-14 17:16:33 UTC",
-  "all_up": true,
-  "up_count": 3,
+  "checked_at": "2026-12-14 17:23:06 UTC",
+  "all_up": false,
+  "up_count": 2,
   "total_count": 3,
   "services": [
     {
@@ -10,15 +10,7 @@
       "url": "https://cases.rduul.de",
       "up": true,
       "status_code": 200,
-      "latency_ms": 284,
-      "error": null
-    },
-    {
-      "name": "Admin Cases",
-      "url": "https://admin-cases.rduul.de",
-      "up": true,
-      "status_code": 200,
-      "latency_ms": 518,
+      "latency_ms": 583,
       "error": null
     },
     {
@@ -26,8 +18,16 @@
       "url": "https://rduul.de",
       "up": true,
       "status_code": 200,
-      "latency_ms": 448,
+      "latency_ms": 636,
       "error": null
+    },
+    {
+      "name": "Cue",
+      "url": "https://cue.rduul.de",
+      "up": false,
+      "status_code": 502,
+      "latency_ms": 817,
+      "error": "HTTP 502"
     }
   ]
 }
