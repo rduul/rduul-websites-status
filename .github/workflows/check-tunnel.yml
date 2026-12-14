@@ -37,8 +37,8 @@ jobs:
 
           targets = [
               {"name": "Cases", "url": "https://cases.rduul.de"},
-              {"name": "Admin Cases", "url": "https://admin-cases.rduul.de"},
               {"name": "Main Site", "url": "https://rduul.de"},
+              {"name": "Cue", "url": "https://cue.rduul.de"},
           ]
 
           results = []
