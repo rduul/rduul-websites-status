@@ -1,0 +1,55 @@
+{
+  "project": "rduul websites status",
+  "tunnel": "linux",
+  "checked_at": "2026-12-14 17:08:15 UTC",
+  "all_up": false,
+  "up_count": 4,
+  "total_count": 5,
+  "services": [
+    {
+      "name": "Cases",
+      "route": "127.0.0.1:3000",
+      "url": "https://cases.rduul.de",
+      "up": true,
+      "status_code": 200,
+      "latency_ms": 543,
+      "error": null
+    },
+    {
+      "name": "Admin Cases",
+      "route": "127.0.0.1:3001",
+      "url": "https://admin-cases.rduul.de",
+      "up": true,
+      "status_code": 200,
+      "latency_ms": 762,
+      "error": null
+    },
+    {
+      "name": "Surprise",
+      "route": "127.0.0.1:2999",
+      "url": "https://surprise.rduul.de",
+      "up": true,
+      "status_code": 200,
+      "latency_ms": 797,
+      "error": null
+    },
+    {
+      "name": "Admin",
+      "route": "localhost:3003",
+      "url": "https://admin.rduul.de",
+      "up": false,
+      "status_code": 502,
+      "latency_ms": 718,
+      "error": "HTTP 502"
+    },
+    {
+      "name": "Main Site",
+      "route": "localhost:3002",
+      "url": "https://rduul.de",
+      "up": true,
+      "status_code": 200,
+      "latency_ms": 783,
+      "error": null
+    }
+  ]
+}
