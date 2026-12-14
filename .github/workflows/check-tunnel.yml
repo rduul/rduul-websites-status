@@ -14,7 +14,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: "pages"
+  group: "tunnel-status-main"
   cancel-in-progress: false
 
 jobs:
@@ -23,6 +23,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Check endpoints and write status.json
         run: |
@@ -102,7 +104,8 @@ jobs:
           git add status.json
           if ! git diff --staged --quiet; then
             git commit -m "Update rduul websites status [skip ci]"
-            git push
+            git pull --rebase --autostash origin main
+            git push origin main
           fi
 
       - name: Setup Pages
