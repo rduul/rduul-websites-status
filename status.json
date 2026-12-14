@@ -1,37 +1,37 @@
 {
   "project": "rduul websites status",
   "tunnel": "linux",
-  "checked_at": "2026-12-14 17:11:49 UTC",
+  "checked_at": "2026-12-14 17:13:32 UTC",
   "all_up": false,
-  "up_count": 4,
+  "up_count": 0,
   "total_count": 5,
   "services": [
     {
       "name": "Cases",
       "route": "127.0.0.1:3000",
       "url": "https://cases.rduul.de",
-      "up": true,
-      "status_code": 200,
-      "latency_ms": 646,
-      "error": null
+      "up": false,
+      "status_code": 502,
+      "latency_ms": 3531,
+      "error": "HTTP 502"
     },
     {
       "name": "Admin Cases",
       "route": "127.0.0.1:3001",
       "url": "https://admin-cases.rduul.de",
-      "up": true,
-      "status_code": 200,
-      "latency_ms": 631,
-      "error": null
+      "up": false,
+      "status_code": 502,
+      "latency_ms": 796,
+      "error": "HTTP 502"
     },
     {
       "name": "Surprise",
       "route": "127.0.0.1:2999",
       "url": "https://surprise.rduul.de",
-      "up": true,
-      "status_code": 200,
-      "latency_ms": 641,
-      "error": null
+      "up": false,
+      "status_code": 502,
+      "latency_ms": 673,
+      "error": "HTTP 502"
     },
     {
       "name": "Admin",
@@ -39,17 +39,17 @@
       "url": "https://admin.rduul.de",
       "up": false,
       "status_code": 502,
-      "latency_ms": 492,
+      "latency_ms": 620,
       "error": "HTTP 502"
     },
     {
       "name": "Main Site",
       "route": "localhost:3002",
       "url": "https://rduul.de",
-      "up": true,
-      "status_code": 200,
-      "latency_ms": 1069,
-      "error": null
+      "up": false,
+      "status_code": 502,
+      "latency_ms": 1031,
+      "error": "HTTP 502"
     }
   ]
 }
