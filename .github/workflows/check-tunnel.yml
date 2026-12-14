@@ -2,7 +2,7 @@ name: Check Tunnel Routes & Deploy Pages
 
 on:
   schedule:
-    - cron: "*/5 * * * *"
+    - cron: "* * * * *"
   workflow_dispatch:
   push:
     branches:
@@ -26,7 +26,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Check endpoints and write status.json
+      - name: Check endpoints from list.json and write status.json
         run: |
           python3 - <<'EOF'
           import json
@@ -35,11 +35,10 @@ jobs:
           import urllib.error
           from datetime import datetime, timezone
 
-          targets = [
-              {"name": "Cases", "url": "https://cases.rduul.de"},
-              {"name": "Main Site", "url": "https://rduul.de"},
-              {"name": "Cue", "url": "https://cue.rduul.de"},
-          ]
+          with open("list.json", "r", encoding="utf-8") as f:
+              raw_targets = json.load(f)
+
+          targets = [t for t in raw_targets if t.get("enabled", True)]
 
           results = []
           all_up = True
