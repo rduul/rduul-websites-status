@@ -1,0 +1,22 @@
+[
+  {
+    "name": "Cases",
+    "url": "https://cases.rduul.de",
+    "enabled": true
+  },
+  {
+    "name": "Main Site",
+    "url": "https://rduul.de",
+    "enabled": true
+  },
+  {
+    "name": "Cue",
+    "url": "https://cue.rduul.de",
+    "enabled": false
+  },
+  {
+    "name": "Surprise",
+    "url": "https://surprise.rduul.de",
+    "enabled": false
+  }
+]
