@@ -192,6 +192,17 @@
       font-weight: 600;
     }
 
+    .pill-pending {
+      display: inline-block;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: transparent;
+      border: 1px solid var(--border-warm);
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+
     h2 {
       font-size: 1.9rem;
       margin-bottom: 14px;
@@ -222,15 +233,15 @@
       <div class="label">Gesamtlage</div>
       <h2 id="headline-status" style="margin-top: 4px;">Prüfe <em>Zustand</em> …</h2>
       <p id="subline-status" class="meta-line" style="margin-top: 6px;">
-        Lade aktuelle Messwerte aus <code>status.json</code>.
+        Lade Konfiguration aus <code>list.json</code> und Messwerte aus <code>status.json</code>.
       </p>
     </section>
 
     <section class="summary-grid">
       <div class="card">
         <div class="label">Erreichbare Websites</div>
-        <div id="metric-up" class="serif-num">– / 3</div>
-        <div class="meta-line">Geprüft über HTTPS-Endpunkt</div>
+        <div id="metric-up" class="serif-num">– / –</div>
+        <div class="meta-line">Auswahl über <code>list.json</code></div>
       </div>
       <div class="card">
         <div class="label">Durchschnittslatenz</div>
@@ -240,7 +251,7 @@
       <div class="card">
         <div class="label">Letzte Aktualisierung</div>
         <div id="metric-time" class="serif-num" style="font-size: 1.65rem; padding-top: 8px;">–</div>
-        <div class="meta-line">Automatischer 5-Minuten-Takt</div>
+        <div class="meta-line">Geplanter 1-Minuten-Takt</div>
       </div>
     </section>
 
@@ -260,56 +271,112 @@
   </main>
 
   <script>
+    function normalizeUrl(url) {
+      return String(url || "").trim().replace(/\/+$/, "").toLowerCase();
+    }
+
     async function renderStatus() {
       try {
-        const res = await fetch(`./status.json?t=${Date.now()}`);
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
+        const cacheBuster = `t=${Date.now()}`;
+        const [listRes, statusRes] = await Promise.all([
+          fetch(`./list.json?${cacheBuster}`),
+          fetch(`./status.json?${cacheBuster}`).catch(() => null),
+        ]);
 
-        const services = Array.isArray(data.services) ? data.services : [];
-        const upCount = services.filter((s) => s.up).length;
-        const totalCount = services.length || 3;
-        const avgLatency = services.length
-          ? Math.round(services.reduce((acc, s) => acc + (s.latency_ms || 0), 0) / services.length)
+        if (!listRes.ok) {
+          throw new Error(`list.json konnte nicht geladen werden (HTTP ${listRes.status})`);
+        }
+
+        const rawList = await listRes.json();
+        const configured = Array.isArray(rawList)
+          ? rawList.filter((item) => item && item.enabled !== false && item.url)
+          : [];
+
+        const statusData = statusRes && statusRes.ok ? await statusRes.json() : null;
+        const measuredServices = Array.isArray(statusData?.services) ? statusData.services : [];
+
+        const statusByUrl = new Map(
+          measuredServices.map((svc) => [normalizeUrl(svc.url), svc])
+        );
+
+        const merged = configured.map((item) => {
+          const match = statusByUrl.get(normalizeUrl(item.url));
+          return {
+            name: item.name || item.url,
+            url: item.url,
+            pending: !match,
+            up: Boolean(match?.up),
+            status_code: match?.status_code ?? null,
+            latency_ms: match?.latency_ms ?? null,
+            error: match?.error ?? null,
+          };
+        });
+
+        const totalCount = merged.length;
+        const checkedItems = merged.filter((s) => !s.pending);
+        const upCount = checkedItems.filter((s) => s.up).length;
+        const downCount = checkedItems.filter((s) => !s.up).length;
+
+        const latencyItems = checkedItems.filter((s) => typeof s.latency_ms === "number");
+        const avgLatency = latencyItems.length
+          ? Math.round(latencyItems.reduce((sum, s) => sum + s.latency_ms, 0) / latencyItems.length)
           : 0;
 
         document.getElementById("metric-up").innerHTML = `${upCount} <em>/ ${totalCount}</em>`;
-        document.getElementById("metric-latency").innerHTML = `${avgLatency} <em>ms</em>`;
-        document.getElementById("metric-time").textContent = data.checked_at || "Unbekannt";
+        document.getElementById("metric-latency").innerHTML = latencyItems.length
+          ? `${avgLatency} <em>ms</em>`
+          : `– <em>ms</em>`;
+        document.getElementById("metric-time").textContent =
+          statusData?.checked_at || "Wartet auf Check";
 
         const headline = document.getElementById("headline-status");
         const subline = document.getElementById("subline-status");
 
-        if (data.all_up) {
-          headline.innerHTML = "Alle Websites sind <em>erreichbar</em>";
-          subline.textContent = "Alle überwachten rduul-Websites antworten aktuell wie erwartet.";
-        } else {
+        if (totalCount === 0) {
+          headline.innerHTML = "Keine Server <em>ausgewählt</em>";
+          subline.textContent = "Aktiviere mindestens einen Eintrag in list.json mit \"enabled\": true.";
+        } else if (downCount > 0) {
           headline.innerHTML = "Störung <em>festgestellt</em>";
-          subline.textContent = "Mindestens eine Website hat beim letzten Check nicht sauber geantwortet.";
+          subline.textContent = "Mindestens eine ausgewählte Website hat beim letzten Check nicht sauber geantwortet.";
+        } else if (checkedItems.length < totalCount) {
+          headline.innerHTML = "Prüfung <em>läuft an</em>";
+          subline.textContent = "Einige Server aus list.json warten noch auf den nächsten Workflow-Durchlauf.";
+        } else {
+          headline.innerHTML = "Alle Websites sind <em>erreichbar</em>";
+          subline.textContent = "Alle in list.json ausgewählten Websites antworten aktuell wie erwartet.";
         }
 
         const container = document.getElementById("routes");
         container.innerHTML = "";
 
-        for (const svc of services) {
+        for (const svc of merged) {
           const row = document.createElement("div");
           row.className = "route-row";
+
+          let badgeHtml = `<span class="pill-pending">Wartet</span>`;
+          let metaHtml = `Noch nicht geprüft`;
+
+          if (!svc.pending) {
+            badgeHtml = `<span class="${svc.up ? "pill-up" : "pill-down"}">${svc.up ? "Online" : "Gestört"}</span>`;
+            metaHtml = `${svc.status_code ? `HTTP ${svc.status_code} · ` : ""}${svc.latency_ms} ms`;
+          }
+
           row.innerHTML = `
             <div>
               <div class="route-title">${svc.name} · <a href="${svc.url}" target="_blank" rel="noopener">${svc.url}</a></div>
               ${svc.error ? `<div class="route-sub">${svc.error}</div>` : ""}
             </div>
             <div class="route-right">
-              <span class="${svc.up ? "pill-up" : "pill-down"}">${svc.up ? "Online" : "Gestört"}</span>
-              <div class="route-sub">${svc.status_code ? `HTTP ${svc.status_code} · ` : ""}${svc.latency_ms} ms</div>
+              ${badgeHtml}
+              <div class="route-sub">${metaHtml}</div>
             </div>
           `;
           container.appendChild(row);
         }
       } catch (err) {
-        document.getElementById("headline-status").innerHTML = "Statusdaten noch <em>nicht verfügbar</em>";
+        document.getElementById("headline-status").innerHTML = "Konfiguration nicht <em>lesbar</em>";
         document.getElementById("subline-status").textContent =
-          "Starte den GitHub Actions Workflow einmal manuell, um status.json zu erzeugen.";
+          "Prüfe, ob list.json im Repository liegt und gültiges JSON enthält.";
       }
     }
 
