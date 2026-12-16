@@ -1,25 +1,25 @@
 {
   "project": "rduul websites status",
-  "checked_at": "2026-12-16 07:15:41 UTC",
-  "all_up": false,
-  "up_count": 0,
+  "checked_at": "2026-12-16 18:07:45 UTC",
+  "all_up": true,
+  "up_count": 2,
   "total_count": 2,
   "services": [
     {
       "name": "Cases",
       "url": "https://cases.rduul.de",
-      "up": false,
-      "status_code": 530,
-      "latency_ms": 231,
-      "error": "HTTP 530"
+      "up": true,
+      "status_code": 200,
+      "latency_ms": 641,
+      "error": null
     },
     {
       "name": "Main Site",
       "url": "https://rduul.de",
-      "up": false,
-      "status_code": 530,
-      "latency_ms": 212,
-      "error": "HTTP 530"
+      "up": true,
+      "status_code": 200,
+      "latency_ms": 1018,
+      "error": null
     }
   ]
 }
