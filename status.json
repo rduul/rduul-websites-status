@@ -1,6 +1,6 @@
 {
   "project": "rduul websites status",
-  "checked_at": "2026-12-22 23:22:49 UTC",
+  "checked_at": "2026-12-23 03:30:06 UTC",
   "all_up": false,
   "up_count": 1,
   "total_count": 2,
@@ -10,7 +10,7 @@
       "url": "https://cases.rduul.de",
       "up": true,
       "status_code": 200,
-      "latency_ms": 611,
+      "latency_ms": 680,
       "error": null
     },
     {
@@ -18,7 +18,7 @@
       "url": "https://rduul.de",
       "up": false,
       "status_code": 502,
-      "latency_ms": 749,
+      "latency_ms": 795,
       "error": "HTTP 502"
     }
   ]
